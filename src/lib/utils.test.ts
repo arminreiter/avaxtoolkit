@@ -39,7 +39,8 @@ describe("formatTokenAmount", () => {
 describe("uptimeColor", () => {
   it("uses the 90/80 thresholds", () => {
     expect(uptimeColor(95)).toBe("text-green-500")
-    expect(uptimeColor(85)).toBe("text-yellow-500")
+    expect(uptimeColor(92)).toBe("text-yellow-500")
+    expect(uptimeColor(85)).toBe("text-destructive")
     expect(uptimeColor(50)).toBe("text-destructive")
   })
 })

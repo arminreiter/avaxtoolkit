@@ -15,7 +15,7 @@ A comprehensive Avalanche network toolkit built as a statically exported Next.js
 ### Validators
 - **Overview** -- sortable table of all current validators with stake, uptime, and status
 - **Dashboard** -- comprehensive single-validator view with staking period, delegations, rewards, peer info, and L1 memberships
-- **Status Diagnostics** -- uptime analysis with 80% reward threshold tracking, recovery estimates, and actionable recommendations
+- **Status Diagnostics** -- uptime analysis with 90% reward threshold tracking, recovery estimates, and actionable recommendations
 - **Delegator Lookup** -- view all delegators for a given validator with stake amounts and time ranges
 - **Staking History** -- P-Chain address staking positions, UTXOs, and CSV/JSON export
 

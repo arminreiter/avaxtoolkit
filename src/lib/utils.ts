@@ -80,10 +80,13 @@ export function formatGwei(wei: bigint, fractionDigits = 2): string {
   return Number(formatUnits(wei, 9)).toFixed(fractionDigits)
 }
 
-/** THE single uptime threshold set: >=90 green, >=80 yellow, else destructive. */
+/** Minimum uptime (%) a primary-network validator needs to earn staking rewards. */
+export const REWARD_UPTIME_THRESHOLD = 90
+
+/** THE single uptime threshold set: >=95 green, >=REWARD_UPTIME_THRESHOLD yellow, else destructive. */
 export function uptimeColor(pct: number): string {
-  if (pct >= 90) return "text-green-500"
-  if (pct >= 80) return "text-yellow-500"
+  if (pct >= 95) return "text-green-500"
+  if (pct >= REWARD_UPTIME_THRESHOLD) return "text-yellow-500"
   return "text-destructive"
 }
 

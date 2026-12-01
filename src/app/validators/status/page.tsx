@@ -22,7 +22,7 @@ import { AlertTriangle, CircleCheck, XCircle, Info, CheckCircle2 } from "lucide-
 
 import { TimeProgress } from "@/components/tools/TimeProgress"
 import type { Validator, PeerInfo, HealthResult } from "@/lib/models/avalanche"
-import { errorMessage, uptimeColor } from "@/lib/utils"
+import { errorMessage, uptimeColor, REWARD_UPTIME_THRESHOLD } from "@/lib/utils"
 
 interface Finding {
   severity: "ok" | "warning" | "critical" | "info"
@@ -59,17 +59,17 @@ function generateFindings(
   }
 
   if (uptimePercent !== null) {
-    if (uptimePercent >= 80 && validator.connected) {
+    if (uptimePercent >= REWARD_UPTIME_THRESHOLD && validator.connected) {
       findings.push({
         severity: "ok",
-        message: "Validator uptime is healthy and above the 80% reward threshold.",
+        message: `Validator uptime is healthy and above the ${REWARD_UPTIME_THRESHOLD}% reward threshold.`,
       })
-    } else if (uptimePercent < 80 && uptimePercent >= 60) {
+    } else if (uptimePercent < REWARD_UPTIME_THRESHOLD && uptimePercent >= 85) {
       findings.push({
         severity: "warning",
-        message: `Uptime is below the 80% reward threshold.${recoveryDays !== null ? ` Estimated ${recoveryDays} days of continuous uptime needed to recover.` : ""}`,
+        message: `Uptime is below the ${REWARD_UPTIME_THRESHOLD}% reward threshold.${recoveryDays !== null ? ` Estimated ${recoveryDays} days of continuous uptime needed to recover.` : ""}`,
       })
-    } else if (uptimePercent < 60) {
+    } else if (uptimePercent < 85) {
       findings.push({
         severity: "critical",
         message: `Uptime is critically low (${uptimePercent.toFixed(2)}%). Validator is likely not earning rewards.${recoveryDays !== null ? ` Estimated ${recoveryDays} days of continuous uptime needed to recover.` : ""}`,
@@ -190,11 +190,10 @@ function ValidatorStatusPageInner() {
 
   let recoveryDays: number | null = null
   let recoveryExceedsPeriod = false
-  if (uptimePercent !== null && uptimePercent < 80 && validator?.startTime) {
-    const uptimeRatio = uptimePercent / 100
+  if (uptimePercent !== null && uptimePercent < REWARD_UPTIME_THRESHOLD && validator?.startTime) {
     const nowSec = now / 1000
     const elapsed = nowSec - Number(validator.startTime)
-    const recoverySeconds = elapsed * (0.8 - uptimeRatio) / 0.2
+    const recoverySeconds = elapsed * (REWARD_UPTIME_THRESHOLD - uptimePercent) / (100 - REWARD_UPTIME_THRESHOLD)
     recoveryDays = Math.ceil(recoverySeconds / 86400)
     if (validator.endTime) recoveryExceedsPeriod = recoverySeconds > Number(validator.endTime) - nowSec
   }
@@ -261,7 +260,7 @@ function ValidatorStatusPageInner() {
                   label: "Reward Eligible",
                   value: uptimePercent === null ? (
                     <span className="text-sm text-muted-foreground">N/A</span>
-                  ) : uptimePercent >= 80 ? (
+                  ) : uptimePercent >= REWARD_UPTIME_THRESHOLD ? (
                     <Badge variant="default">Yes</Badge>
                   ) : (
                     <Badge variant="destructive">No</Badge>
@@ -314,13 +313,13 @@ function ValidatorStatusPageInner() {
                             </div>
                             <div
                               className="absolute top-0 h-3 border-l-2 border-dashed border-foreground/50"
-                              style={{ left: "80%" }}
+                              style={{ left: `${REWARD_UPTIME_THRESHOLD}%` }}
                             />
                             <div
                               className="absolute -bottom-4 text-[10px] text-muted-foreground"
-                              style={{ left: "80%", transform: "translateX(-50%)" }}
+                              style={{ left: `${REWARD_UPTIME_THRESHOLD}%`, transform: "translateX(-50%)" }}
                             >
-                              80%
+                              {REWARD_UPTIME_THRESHOLD}%
                             </div>
                           </div>
                         </div>
@@ -336,7 +335,7 @@ function ValidatorStatusPageInner() {
                         </div>
                       )}
 
-                      {uptimePercent !== null && uptimePercent < 80 && recoveryDays !== null ? (
+                      {uptimePercent !== null && uptimePercent < REWARD_UPTIME_THRESHOLD && recoveryDays !== null ? (
                         <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-3">
                           <div className="flex items-start gap-2">
                             <AlertTriangle className="h-4 w-4 text-yellow-500 shrink-0 mt-0.5" />
@@ -344,7 +343,7 @@ function ValidatorStatusPageInner() {
                               <p className="text-sm font-medium">Recovery Estimate</p>
                               <p className="text-xs text-muted-foreground mt-1">
                                 Approximately <span className="font-semibold text-foreground">{recoveryDays} days</span> of
-                                continuous uptime needed to reach the 80% reward threshold.
+                                continuous uptime needed to reach the {REWARD_UPTIME_THRESHOLD}% reward threshold.
                               </p>
                               {recoveryExceedsPeriod && (
                                 <p className="text-xs text-destructive mt-1">
@@ -354,14 +353,14 @@ function ValidatorStatusPageInner() {
                             </div>
                           </div>
                         </div>
-                      ) : uptimePercent !== null && uptimePercent >= 80 ? (
+                      ) : uptimePercent !== null && uptimePercent >= REWARD_UPTIME_THRESHOLD ? (
                         <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-3">
                           <div className="flex items-start gap-2">
                             <CircleCheck className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
                             <div>
                               <p className="text-sm font-medium">On Track for Rewards</p>
                               <p className="text-xs text-muted-foreground mt-1">
-                                Uptime is above the 80% threshold. Keep your node running to maintain eligibility.
+                                Uptime is above the {REWARD_UPTIME_THRESHOLD}% threshold. Keep your node running to maintain eligibility.
                               </p>
                             </div>
                           </div>
