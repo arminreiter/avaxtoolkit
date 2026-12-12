@@ -25,7 +25,7 @@ A comprehensive Avalanche network toolkit built as a statically exported Next.js
 - **Balance Checker** -- AVAX balance for any C-Chain address
 - **Token Info** -- ERC-20 token metadata (name, symbol, decimals, supply)
 - **Gas Tracker** -- current gas price, max fee, and priority fee
-- **Contract Verification** -- multi-provider verification status (Routescan, Snowscan, Sourcify, Avalanche Explorer) with source code viewer, proxy detection, and cross-verification
+- **Contract Verification** -- multi-provider verification status (Routescan, Snowscan, Sourcify) with source code viewer, proxy detection, and cross-verification
 
 ### L1s (Subnets)
 - Browse all L1s, blockchains, and subnet validators
@@ -125,7 +125,7 @@ src/
 - **No backend** -- all data fetched client-side via JSON-RPC. The app is a static export.
 - **Context-driven** -- `NetworkContext` manages the active network and derived RPC endpoints. `WalletContext` manages wallet state and signer creation. Both persist to localStorage.
 - **Service layer** -- static-method classes take endpoint URLs as parameters (from context), never hardcode URLs.
-- **Multi-provider verification** -- contract verification queries Routescan, Snowscan, Sourcify, and Avalanche Explorer in parallel, with proxy detection and cross-verification support.
+- **Multi-provider verification** -- contract verification queries Routescan, Snowscan, and Sourcify in parallel, with proxy detection and cross-verification support.
 
 ## Configuration
 

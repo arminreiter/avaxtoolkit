@@ -71,13 +71,11 @@ function mockFetchForProviders(options: {
   routescan?: { verified: boolean; source?: string }
   etherscan?: { verified: boolean; source?: string }
   sourcify?: { verified: boolean }
-  avalancheExplorer?: { verified: boolean }
 }) {
   const {
     routescan = { verified: false },
     etherscan = { verified: false },
     sourcify = { verified: false },
-    avalancheExplorer = { verified: false },
   } = options
 
   vi.mocked(fetch).mockImplementation(async (input: RequestInfo | URL) => {
@@ -95,36 +93,6 @@ function mockFetchForProviders(options: {
       return etherscan.verified
         ? etherscanVerifiedResponse(etherscan.source)
         : etherscanNotVerifiedResponse()
-    }
-
-    // Avalanche Explorer API calls (sourcify.avax.network) — uses Sourcify V1 API
-    // Must be checked before sourcify to avoid substring match
-    if (url.includes("/api/proxy/sourcify-avax")) {
-      if (url.includes("check-all-by-addresses")) {
-        if (avalancheExplorer.verified) {
-          return {
-            ok: true,
-            json: async () => ([{ address: "0x", chainIds: [{ chainId: "43114", status: "perfect" }] }]),
-          } as unknown as Response
-        }
-        return { ok: true, json: async () => ([]) } as unknown as Response
-      }
-      if (url.includes("/files/any/")) {
-        if (avalancheExplorer.verified) {
-          return {
-            ok: true,
-            json: async () => ({
-              status: "full",
-              files: [
-                { name: "metadata.json", content: JSON.stringify({ output: { abi: [{ type: "function", name: "transfer" }] }, compiler: { version: "0.8.20" }, language: "Solidity" }) },
-                { name: "Test.sol", content: "pragma solidity ^0.8.0; contract Test {}" },
-              ],
-            }),
-          } as unknown as Response
-        }
-        return { ok: false, status: 404 } as unknown as Response
-      }
-      return { ok: false, status: 404 } as unknown as Response
     }
 
     // Sourcify API calls (public sourcify.dev)
@@ -152,22 +120,19 @@ describe("VerificationService", () => {
         routescan: { verified: true },
         etherscan: { verified: true },
         sourcify: { verified: true },
-        avalancheExplorer: { verified: true },
       })
 
       const result = await VerificationService.checkAll("0xABC", 43114)
 
       expect(result.address).toBe("0xABC")
       expect(result.chainId).toBe(43114)
-      expect(result.results).toHaveLength(4)
+      expect(result.results).toHaveLength(3)
       expect(result.results[0].provider).toBe("routescan")
       expect(result.results[0].verified).toBe(true)
       expect(result.results[1].provider).toBe("etherscan")
       expect(result.results[1].verified).toBe(true)
       expect(result.results[2].provider).toBe("sourcify")
       expect(result.results[2].verified).toBe(true)
-      expect(result.results[3].provider).toBe("avalanche-explorer")
-      expect(result.results[3].verified).toBe(true)
       // Source should be fetched from first verified provider (routescan)
       expect(result.source).not.toBeNull()
       expect(result.source!.provider).toBe("routescan")
@@ -192,7 +157,7 @@ describe("VerificationService", () => {
 
       const result = await VerificationService.checkAll("0xABC", 43114)
 
-      expect(result.results).toHaveLength(4)
+      expect(result.results).toHaveLength(3)
       // Routescan should be marked as not verified due to the rejection
       expect(result.results[0].provider).toBe("routescan")
       expect(result.results[0].verified).toBe(false)
@@ -202,9 +167,6 @@ describe("VerificationService", () => {
       // Sourcify should be verified
       expect(result.results[2].provider).toBe("sourcify")
       expect(result.results[2].verified).toBe(true)
-      // Avalanche Explorer should be not verified (404 fallback)
-      expect(result.results[3].provider).toBe("avalanche-explorer")
-      expect(result.results[3].verified).toBe(false)
       // Source should be fetched from sourcify (the only verified provider)
       expect(result.source).not.toBeNull()
       expect(result.source!.provider).toBe("sourcify")
@@ -253,11 +215,6 @@ describe("VerificationService", () => {
     it("returns correct URL for sourcify provider", () => {
       const url = VerificationService.getExplorerUrl("sourcify", "0xABC", 43114)
       expect(url).toBe("https://sourcify.dev/#/lookup/0xABC?chainId=43114")
-    })
-
-    it("returns correct URL for avalanche-explorer provider", () => {
-      const url = VerificationService.getExplorerUrl("avalanche-explorer", "0xABC", 43114)
-      expect(url).toBe("https://build.avax.network/explorer/mainnet/c-chain/address/0xABC?tab=contract")
     })
 
     it("returns '#' for unknown provider", () => {
@@ -436,7 +393,7 @@ describe("VerificationService", () => {
         }
 
         // Everything else not verified
-        if (url.includes("/api/proxy/sourcify") || url.includes("/api/proxy/sourcify-avax")) {
+        if (url.includes("/api/proxy/sourcify")) {
           return { ok: false, status: 404 } as unknown as Response
         }
         if (url.includes("/api/proxy/etherscan")) {
@@ -454,7 +411,7 @@ describe("VerificationService", () => {
       expect(result.proxy.isProxy).toBe(true)
       expect(result.proxy.implementationAddress).toBe("0xIMPL")
       expect(result.proxy.implementationVerification).toBeDefined()
-      expect(result.proxy.implementationVerification!.results).toHaveLength(4)
+      expect(result.proxy.implementationVerification!.results).toHaveLength(3)
 
       const implRoutescan = result.proxy.implementationVerification!.results.find(r => r.provider === "routescan")
       expect(implRoutescan?.verified).toBe(true)

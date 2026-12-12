@@ -17,7 +17,7 @@ export abstract class EtherscanProvider implements VerificationProvider {
     const url = `${base}${sep}module=contract&action=getsourcecode&address=${address}`
     const response = await fetchWithTimeout(url)
     // Throw on transport/HTTP errors so the aggregator marks this provider
-    // "unavailable" (matching Sourcify/AvalancheExplorer + getSource below). A
+    // "unavailable" (matching Sourcify + getSource below). A
     // definitive "not verified" answer is HTTP 200 with status != "1" (handled below).
     if (!response.ok) {
       throw new Error(`${this.name} API error: ${response.status}`)

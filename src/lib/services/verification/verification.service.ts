@@ -2,7 +2,6 @@ import type { VerificationProvider, VerificationResult, AggregatedVerification, 
 import { RoutescanProvider } from "./providers/routescan.provider"
 import { SnowscanProvider } from "./providers/snowscan.provider"
 import { SourcifyProvider } from "./providers/sourcify.provider"
-import { AvalancheExplorerProvider } from "./providers/avalanche-explorer.provider"
 import { detectProxy } from "./proxy-detection"
 import { errorMessage } from "@/lib/utils"
 
@@ -10,7 +9,6 @@ const providers: VerificationProvider[] = [
   new RoutescanProvider(),
   new SnowscanProvider(),
   new SourcifyProvider(),
-  new AvalancheExplorerProvider(),
 ]
 
 export class VerificationService {

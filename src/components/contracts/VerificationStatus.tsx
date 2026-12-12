@@ -15,7 +15,6 @@ const PROVIDER_NAMES: Record<string, string> = {
   etherscan: "Snowscan (Etherscan)",
   snowscan: "Snowscan",
   sourcify: "Sourcify",
-  "avalanche-explorer": "Avalanche Explorer",
 }
 
 function providerDisplayName(id: string): string {

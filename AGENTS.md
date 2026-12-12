@@ -30,7 +30,7 @@ A local-first, statically exported Next.js app for the Avalanche ecosystem: chai
 - `rpc.service.ts` — **RpcService**: generic JSON-RPC 2.0 client with timeout handling.
 - `avalanche.service.ts` — **AvalancheService**: Platform/P-Chain API (validators, staking, L1s/subnets).
 - `cchain.service.ts` — **CChainService**: Ethers.js `JsonRpcProvider` wrapper (blocks, txs, balances, tokens, gas, contracts).
-- `verification/verification.service.ts` — **VerificationService**: orchestrates contract verification across provider plugins in `verification/providers/` (Etherscan, Snowscan, Routescan, Sourcify, Avalanche Explorer).
+- `verification/verification.service.ts` — **VerificationService**: orchestrates contract verification across provider plugins in `verification/providers/` (Etherscan, Snowscan, Routescan, Sourcify).
 - `config-crypto.ts` — encrypted/plain config file import-export (networks, API keys, optionally wallets) via Web Crypto AES.
 - **Contract**: services take endpoint URLs as parameters from `NetworkContext` — never hardcode RPC URLs.
 
@@ -157,3 +157,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

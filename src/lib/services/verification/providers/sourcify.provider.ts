@@ -3,16 +3,10 @@ import { buildStdJsonInput, resolveQualifiedName } from "./etherscan.provider"
 import { fetchWithTimeout } from "../http"
 
 export class SourcifyProvider implements VerificationProvider {
-  id: string
-  name: string
+  id = "sourcify"
+  name = "Sourcify"
 
-  protected baseUrl: string
-
-  constructor(id = "sourcify", name = "Sourcify", baseUrl = "/api/proxy/sourcify") {
-    this.id = id
-    this.name = name
-    this.baseUrl = baseUrl
-  }
+  private baseUrl = "/api/proxy/sourcify"
 
   explorerUrl(address: string, chainId: number): string {
     return `https://sourcify.dev/#/lookup/${address}?chainId=${chainId}`
